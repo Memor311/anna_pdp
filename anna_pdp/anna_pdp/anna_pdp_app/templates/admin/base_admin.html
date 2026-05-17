@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-2 bg-white shadow-sm p-3 min-vh-100">
+            <h5 class="fw-bold text-primary mb-4">
+                <i class="bi bi-shield-lock me-2"></i>Админка
+            </h5>
+            <ul class="nav flex-column">
+                <li class="nav-item mb-2">
+                    <a href="{% url 'admin_dashboard' %}" class="nav-link text-dark {% if request.resolver_match.url_name == 'admin_dashboard' %}active fw-bold text-primary{% endif %}">
+                        <i class="bi bi-speedometer2 me-2"></i> Дашборд
+                    </a>
+                </li>
+                <li class="nav-item mb-2">
+                    <a href="{% url 'admin_grant_list' %}" class="nav-link text-dark {% if 'grant' in request.resolver_match.url_name %}active fw-bold text-primary{% endif %}">
+                        <i class="bi bi-cash-coin me-2"></i> Гранты
+                    </a>
+                </li>
+                <li class="nav-item mb-2">
+                    <a href="{% url 'admin_event_list' %}" class="nav-link text-dark {% if 'event' in request.resolver_match.url_name %}active fw-bold text-primary{% endif %}">
+                        <i class="bi bi-calendar-event me-2"></i> Мероприятия
+                    </a>
+                </li>
+                <li class="nav-item mt-4">
+                    <a href="/" class="nav-link text-muted"><i class="bi bi-arrow-left me-2"></i> На сайт</a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-10 p-4">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+            
+            {% block admin_content %}{% endblock %}
+        </div>
+    </div>
+</div>
+{% endblock %}

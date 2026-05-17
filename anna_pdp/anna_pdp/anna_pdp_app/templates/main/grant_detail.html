@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}{{ grant.title }} - StudentHub{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Хлебные крошки -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'index' %}">Главная</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'grant_list' %}">Гранты</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ grant.title }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <h1 class="h2 fw-bold mb-0">{{ grant.title }}</h1>
+                        <span class="badge bg-success fs-6">{{ grant.grant_type.name }}</span>
+                    </div>
+
+                    <div class="text-muted mb-4">
+                        <i class="bi bi-clock-history me-2"></i>Дедлайн: <strong>{{ grant.deadline|date:"d E Y" }}</strong>
+                    </div>
+
+                    <hr>
+
+                    <div class="mt-4">
+                        <h4 class="h5 fw-bold mb-3">Описание программы</h4>
+                        <div class="text-secondary" style="line-height: 1.8;">
+                            {{ grant.description|linebreaks }}
+                        </div>
+                    </div>
+
+                    <!-- Здесь можно добавить секцию требований, если есть поле eligibility_criteria -->
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Боковая панель с действием -->
+            <div class="card shadow-sm border-0 sticky-top" style="top: 100px; z-index: 1;">
+                <div class="card-body p-4">
+                    <h5 class="card-title fw-bold mb-3">Финансирование</h5>
+                    <div class="display-6 text-primary fw-bold mb-1">
+                        {{ grant.amount_min }} - {{ grant.amount_max }} ₽
+                    </div>
+                    <p class="text-muted small mb-4">Сумма гранта зависит от качества заявки</p>
+
+                    {% if user.is_authenticated %}
+                    {% if has_applied %}
+                    <!-- Заявка уже подана -->
+                    <div class="alert alert-info mb-3">
+                        <i class="bi bi-check-circle-fill me-2"></i>
+                        Вы уже подали заявку на этот грант.
+                    </div>
+
+                    {% if existing_application %}
+                    <div class="mb-3">
+                        <strong>Статус:</strong>
+                        <span class="badge 
+                            {% if existing_application.status == 'approved' %}bg-success
+                            {% elif existing_application.status == 'rejected' %}bg-danger
+                            {% elif existing_application.status == 'under_review' %}bg-warning text-dark
+                            {% else %}bg-secondary{% endif %}">
+                            {{ existing_application.get_status_display }}
+                        </span>
+                    </div>
+
+                    {% if existing_application.submitted_at %}
+                    <small class="text-muted d-block mb-3">
+                        Подана: {{ existing_application.submitted_at|date:"d.m.Y H:i" }}
+                    </small>
+                    {% endif %}
+
+                    {% if existing_application.awarded_amount %}
+                    <div class="alert alert-success">
+                        <i class="bi bi-cash-coin me-2"></i>
+                        Присуждённая сумма: <strong>{{ existing_application.awarded_amount }} ₽</strong>
+                    </div>
+                    {% endif %}
+
+                    <a href="{% url 'my_applications' %}" class="btn btn-outline-primary w-100">
+                        <i class="bi bi-file-earmark-text me-2"></i>Перейти к моим заявкам
+                    </a>
+                    {% endif %}
+
+                    {% else %}
+                    <!-- Заявка ещё не подана -->
+                    {% if grant.status.code == 'open' and grant.deadline >= today_date %}
+                    <form action="{% url 'apply_for_grant' grant.id %}" method="POST">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary w-100 btn-lg mb-2">
+                            <i class="bi bi-send-fill me-2"></i>Подать заявку
+                        </button>
+                    </form>
+                    <small class="text-muted d-block text-center">
+                        Заявка будет привязана к вашему профилю
+                    </small>
+                    {% else %}
+                    <button class="btn btn-secondary w-100 btn-lg" disabled>
+                        <i class="bi bi-lock me-2"></i>Приём заявок закрыт
+                    </button>
+                    <small class="text-muted d-block text-center mt-2">
+                        {% if grant.status.code != 'open' %}
+                        Статус гранта: {{ grant.status.name }}
+                        {% else %}
+                        Дедлайн: {{ grant.deadline|date:"d.m.Y" }}
+                        {% endif %}
+                    </small>
+                    {% endif %}
+                    {% endif %}
+                    {% else %}
+                    <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-outline-primary w-100 btn-lg">
+                        Войти для подачи заявки
+                    </a>
+                    <small class="text-muted d-block text-center mt-2">
+                        Требуется авторизация
+                    </small>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

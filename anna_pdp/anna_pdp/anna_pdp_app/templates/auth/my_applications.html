@@ -1,0 +1,38 @@
+<!-- templates/auth/my_applications.html -->
+<h3 class="mb-4"><i class="bi bi-file-earmark-text me-2"></i>Мои заявки на гранты</h3>
+
+{% if applications %}
+    <div class="list-group">
+        {% for app in applications %}
+        <div class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="mb-1">{{ app.grant.title }}</h5>
+                <small class="text-muted">
+                    Подана: {{ app.submitted_at|date:"d.m.Y H:i" }} | 
+                    Статус: 
+                    <span class="badge 
+                        {% if app.status == 'approved' %}bg-success
+                        {% elif app.status == 'rejected' %}bg-danger
+                        {% elif app.status == 'under_review' %}bg-warning text-dark
+                        {% else %}bg-secondary{% endif %}">
+                        {{ app.get_status_display }}
+                    </span>
+                </small>
+                {% if app.awarded_amount %}
+                    <div class="mt-1 text-success fw-bold">
+                        <i class="bi bi-cash-coin me-1"></i>Присуждено: {{ app.awarded_amount }} ₽
+                    </div>
+                {% endif %}
+            </div>
+            <a href="{% url 'grant_detail' app.grant.id %}" class="btn btn-sm btn-outline-primary">
+                Подробнее о гранте
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle me-2"></i>Вы ещё не подавали ни одной заявки на грант.
+        <a href="{% url 'grant_list' %}" class="alert-link">Посмотреть доступные гранты</a>
+    </div>
+{% endif %}

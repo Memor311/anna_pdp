@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Главная - StudentHub{% endblock %}
+
+{% block content %}
+<!-- HERO SECTION -->
+<section class="py-5 bg-white border-bottom">
+    <div class="container px-4 py-5 my-5 text-center">
+        <h1 class="display-5 fw-bold text-body-emphasis">Развивайся с StudentHub</h1>
+        <div class="col-lg-6 mx-auto">
+            <p class="lead mb-4 text-muted">
+                Единая платформа для участия в хакатонах, конференциях и получения финансирования.
+                Найди своё мероприятие сегодня.
+            </p>
+            <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+                <a href="{% url 'grant_list' %}" class="btn btn-primary btn-lg px-4 gap-3">Найти грант</a>
+                <a href="#events" class="btn btn-outline-secondary btn-lg px-4">Календарь событий</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- EVENTS SECTION -->
+<section id="events" class="py-5 bg-light">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold">Ближайшие мероприятия</h2>
+            <a href="{% url 'event_list' %}" class="btn btn-sm btn-outline-primary">Все события</a>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+            {% for event in upcoming_events %}
+            <div class="col">
+                <div class="card h-100 shadow-sm card-hover">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="badge bg-primary bg-opacity-10 text-primary">
+                                {{ event.start_date|date:"d M" }}
+                            </span>
+                            <small class="text-muted text-uppercase" style="font-size: 0.7rem;">
+                                {{ event.event_type.name }}
+                            </small>
+                        </div>
+                        <h5 class="card-title fs-6 fw-bold">{{ event.title }}</h5>
+                        <p class="card-text small text-muted">
+                            <i class="bi bi-geo-alt me-1"></i>{{ event.location|default:"Online" }}
+                        </p>
+                    </div>
+                    <div class="card-footer bg-white border-top-0 pt-0">
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'event_register' event.id %}" class="btn btn-sm btn-dark w-100">
+                                Участвовать
+                            </a>
+                        {% else %}
+                            <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-sm btn-secondary w-100 disabled">
+                                Войти
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="alert alert-secondary">Нет ближайших событий.</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

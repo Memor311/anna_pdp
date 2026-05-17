@@ -1,0 +1,73 @@
+{% extends "admin/base_admin.html" %}
+
+{% block admin_content %}
+<h2 class="mb-4">{% if mode == 'create' %}Создание{% else %}Редактирование{% endif %} мероприятия</h2>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form method="POST">
+            {% csrf_token %}
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label class="form-label">Название</label>
+                    <input type="text" name="title" class="form-control" required 
+                           value="{{ event.title|default:'' }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Тип события</label>
+                    <select name="event_type" class="form-select" required>
+                        {% for t in types %}
+                            <option value="{{ t.id }}" {% if event.event_type.id == t.id %}selected{% endif %}>{{ t.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="col-12">
+                    <label class="form-label">Описание</label>
+                    <textarea name="description" class="form-control" rows="4">{{ event.description|default:'' }}</textarea>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Дата начала</label>
+                    <input type="date" name="start_date" class="form-control" required 
+                           value="{{ event.start_date|date:'Y-m-d'|default:'' }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Дата окончания</label>
+                    <input type="date" name="end_date" class="form-control" required 
+                           value="{{ event.end_date|date:'Y-m-d'|default:'' }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Локация</label>
+                    <input type="text" name="location" class="form-control" 
+                           value="{{ event.location|default:'' }}">
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Макс. участников</label>
+                    <input type="number" name="max_participants" class="form-control" 
+                           value="{{ event.max_participants|default:0 }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Бюджет</label>
+                    <input type="number" name="budget" class="form-control" step="0.01" 
+                           value="{{ event.budget|default:0 }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Статус</label>
+                    <select name="status" class="form-select">
+                        {% for s in statuses %}
+                            <option value="{{ s.id }}" {% if event.status.id == s.id %}selected{% endif %}>{{ s.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">Сохранить</button>
+                <a href="{% url 'admin_event_list' %}" class="btn btn-secondary">Отмена</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load math_filters %}
+{% block title %}{{ title }} - StudentHub{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h2 fw-bold">{{ title }}</h1>
+    </div>
+
+    {% if events %}
+    <div class="list-group shadow-sm">
+        {% for event in events %}
+        <a href="{% url 'event_detail' event.id %}"
+            class="list-group-item list-group-item-action p-4 border-0 border-bottom">
+            <div class="d-flex w-100 justify-content-between align-items-center">
+                <div class="me-3">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="badge bg-primary bg-opacity-10 text-primary me-2 px-3 py-2">
+                            {{ event.start_date|date:"d M" }}
+                        </span>
+                        <span class="text-muted small text-uppercase fw-bold">
+                            {{ event.event_type.name }}
+                        </span>
+                    </div>
+                    <h5 class="mb-1 fw-bold text-dark">{{ event.title }}</h5>
+                    <p class="mb-1 text-muted small">
+                        <i class="bi bi-geo-alt me-1"></i>{{ event.location|default:"Онлайн" }}
+                        &bull;
+                        <i class="bi bi-people me-1"></i>
+                        {% if event.max_participants > 0 %}
+                        {{ event.current_participants }} из {{ event.max_participants }} мест занято
+                        {% if event.max_participants|subtract:event.current_participants > 0 %}
+                        <span class="text-success">(осталось {{ event.max_participants|subtract:event.current_participants }})</span>
+                        {% else %}
+                        <span class="text-danger">(мест нет)</span>
+                        {% endif %}
+                        {% else %}
+                        Без ограничений
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="d-none d-md-block">
+                    <span class="btn btn-sm btn-outline-primary rounded-pill">
+                        Подробнее <i class="bi bi-arrow-right ms-1"></i>
+                    </span>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-warning text-center py-5">
+        <i class="bi bi-calendar-x display-4 d-block mb-3"></i>
+        <h4>Ближайших мероприятий не найдено</h4>
+        <p>Следите за обновлениями в нашем Telegram-канале.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

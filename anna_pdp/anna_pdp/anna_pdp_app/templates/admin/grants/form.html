@@ -1,0 +1,63 @@
+{% extends "admin/base_admin.html" %}
+
+{% block admin_content %}
+<h2 class="mb-4">{% if mode == 'create' %}Создание{% else %}Редактирование{% endif %} гранта</h2>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form method="POST">
+            {% csrf_token %}
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label class="form-label">Название</label>
+                    <input type="text" name="title" class="form-control" required 
+                           value="{{ grant.title|default:'' }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Тип гранта</label>
+                    <select name="grant_type" class="form-select" required>
+                        {% for t in types %}
+                            <option value="{{ t.id }}" {% if grant.grant_type.id == t.id %}selected{% endif %}>{{ t.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="col-12">
+                    <label class="form-label">Описание</label>
+                    <textarea name="description" class="form-control" rows="4">{{ grant.description|default:'' }}</textarea>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Мин. сумма</label>
+                    <input type="number" name="amount_min" class="form-control" step="0.01" 
+                           value="{{ grant.amount_min|default:0 }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Макс. сумма</label>
+                    <input type="number" name="amount_max" class="form-control" step="0.01" 
+                           value="{{ grant.amount_max|default:0 }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Дедлайн</label>
+                    <input type="date" name="deadline" class="form-control" required 
+                           value="{{ grant.deadline|date:'Y-m-d'|default:'' }}">
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Статус</label>
+                    <select name="status" class="form-select">
+                        {% for s in statuses %}
+                            <option value="{{ s.id }}" {% if grant.status.id == s.id %}selected{% endif %}>{{ s.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">Сохранить</button>
+                <a href="{% url 'admin_grant_list' %}" class="btn btn-secondary">Отмена</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

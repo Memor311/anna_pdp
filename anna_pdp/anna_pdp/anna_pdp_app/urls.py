@@ -1,0 +1,30 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('', views.index, name='index'),
+    path('about/', views.about_page, name='about'),
+    path('login/', views.login_view, name='login'),
+    path('register/', views.register_view, name='register'),
+    path('logout/', views.logout_view, name='logout'),
+    path('grants/', views.grant_list, name='grant_list'),
+    path('grants/<int:pk>/', views.grant_detail, name='grant_detail'),
+    path('grants/<int:pk>/apply/', views.apply_for_grant, name='apply_for_grant'),
+    path('events/', views.event_list, name='event_list'),
+    path('events/<int:pk>/', views.event_detail, name='event_detail'),
+    path('events/<int:pk>/register/', views.event_register, name='event_register'),
+    path('events/<int:pk>/unregister/', views.event_unregister, name='event_unregister'),
+    path('dashboard/', views.client_dashboard, name='account_dashboard'),
+    path('dashboard/applications/', views.my_applications, name='my_applications'),
+    path('dashboard/settings/', views.settings, name='settings'),
+    path('admin-panel/', views.admin_dashboard, name='admin_dashboard'),
+    path('admin-panel/users/', views.manage_users, name='manage_users'),
+    path('admin-panel/grants/', views.admin_grant_list, name='admin_grant_list'),
+    path('admin-panel/grants/create/', views.admin_grant_create, name='admin_grant_create'),
+    path('admin-panel/grants/<int:pk>/edit/', views.admin_grant_edit, name='admin_grant_edit'),
+    path('admin-panel/grants/<int:pk>/delete/', views.admin_grant_delete, name='admin_grant_delete'),
+    path('admin-panel/events/', views.admin_event_list, name='admin_event_list'),
+    path('admin-panel/events/create/', views.admin_event_create, name='admin_event_create'),
+    path('admin-panel/events/<int:pk>/edit/', views.admin_event_edit, name='admin_event_edit'),
+    path('admin-panel/events/<int:pk>/delete/', views.admin_event_delete, name='admin_event_delete'),
+]
